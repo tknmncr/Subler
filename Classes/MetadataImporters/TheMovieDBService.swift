@@ -285,6 +285,21 @@ final public class TheMovieDBService {
         return result
     }
 
+    /// Resolves an external ID (e.g. an `tt…` IMDb ID with `external_source=imdb_id`)
+    /// to a movie and fetches its full details.
+    public func findMovie(id externalID: String, externalSource: String, language: String) -> TMDBMovie? {
+        guard let url = URL(string: basePath + "find/" + externalID + "?api_key=" + key + "&external_source=" + externalSource),
+            let result = sendJSONRequest(url: url, language: language, type: FindResults.self),
+            let movieID = result.movie_results?.first?.id
+            else { return nil }
+
+        return fetch(movieID: movieID, language: language)
+    }
+
+    private struct FindResults : Codable {
+        let movie_results: [TMDBMovieSearchResult]?
+    }
+
     public func search(series: String, language: String) -> [TMDBTVSearchResult] {
         let encodedName = series.urlEncoded()
 

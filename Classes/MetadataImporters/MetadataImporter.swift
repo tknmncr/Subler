@@ -62,7 +62,19 @@ public protocol MetadataService {
     func loadTVMetadata(_ metadata: MetadataResult, language: String) -> MetadataResult
 
     func search(movie: String, language: String) -> [MetadataResult]
+    func search(movieID id: MetadataFileID, language: String) -> [MetadataResult]
     func loadMovieMetadata(_ metadata: MetadataResult, language: String) -> MetadataResult
+
+}
+
+public extension MetadataService {
+
+    /// Direct lookup of a movie by an ID embedded in the file name.
+    /// The default implementation answers an empty result, which callers treat
+    /// as "not supported/not found" and fall back to the title search.
+    func search(movieID id: MetadataFileID, language: String) -> [MetadataResult] {
+        return []
+    }
 
 }
 
@@ -95,12 +107,16 @@ public enum MetadataType : Int, CustomStringConvertible, Codable {
 
 public enum MetadataSearch {
     case movieSeach(service: MetadataService, movie: String, language: String)
+    case movieIDSearch(service: MetadataService, id: MetadataFileID, language: String)
     case tvSearch(service: MetadataService, tvShow: String, season: Int?, episode: Int?, language: String)
 
     public func search(completionHandler: @escaping ([MetadataResult]) -> Void) -> Runnable {
         switch self {
         case let .movieSeach(service, movie, language):
             return RunnableTask(search: service.search(movie: movie, language: language),
+                                              completionHandler: completionHandler)
+        case let .movieIDSearch(service, id, language):
+            return RunnableTask(search: service.search(movieID: id, language: language),
                                               completionHandler: completionHandler)
         case let .tvSearch(service, tvShow, season, episode, language):
             return RunnableTask(search: service.search(tvShow: tvShow, language: language, season: season, episode: episode),
@@ -113,6 +129,10 @@ public enum MetadataSearch {
         case let .movieSeach(service, _, language):
             return RunnableTask(search: service.loadMovieMetadata(metadata, language: language),
                                               completionHandler: completionHandler)
+        case .movieIDSearch:
+            // The ID lookup already returns the full movie details.
+            return RunnableTask(search: metadata,
+                                              completionHandler: completionHandler)
         case let .tvSearch(service, _, _, _, language):
             return RunnableTask(search: service.loadTVMetadata(metadata, language: language),
                                               completionHandler: completionHandler)
@@ -121,7 +141,7 @@ public enum MetadataSearch {
 
     public var type: MetadataType {
         switch self {
-        case .movieSeach:
+        case .movieSeach, .movieIDSearch:
             return .movie
         case .tvSearch:
             return .tvShow

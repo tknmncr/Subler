@@ -41,7 +41,7 @@ final class ChapterSearchController: ViewController, NSTableViewDataSource, NSTa
 
         switch info {
 
-        case .movie(let title):
+        case .movie(let title, _):
             searchTerm = title
         case .tvShow, .none:
             searchTerm = title

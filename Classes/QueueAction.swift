@@ -213,14 +213,22 @@ class QueueMetadataAction : NSObject, QueueActionProtocol {
         var metadata: MetadataResult? = nil
 
         switch info {
-        case let .movie(title):
+        case let .movie(title, id):
             let service = MetadataSearch.service(name: self.movieProvider)
-            let movieSearch = MetadataSearch.movieSeach(service: service, movie: title, language: self.movieLanguage)
-            _ = movieSearch.search(completionHandler: {
-                if let result = $0.first {
-                    _ = movieSearch.loadAdditionalMetadata(result, completionHandler: { metadata = $0 }).run()
-                }
-            }).run()
+            if let id = id {
+                // The file name carries a service ID: try the direct lookup (which
+                // already returns full details) before searching by title.
+                let idSearch = MetadataSearch.movieIDSearch(service: service, id: id, language: self.movieLanguage)
+                _ = idSearch.search(completionHandler: { metadata = $0.first }).run()
+            }
+            if metadata == nil {
+                let movieSearch = MetadataSearch.movieSeach(service: service, movie: title, language: self.movieLanguage)
+                _ = movieSearch.search(completionHandler: {
+                    if let result = $0.first {
+                        _ = movieSearch.loadAdditionalMetadata(result, completionHandler: { metadata = $0 }).run()
+                    }
+                }).run()
+            }
         case let .tvShow(seriesName, season, episode):
             let service = MetadataSearch.service(name: self.tvShowProvider)
             let tvSearch = MetadataSearch.tvSearch(service: service, tvShow: seriesName, season: season, episode: episode, language: tvShowLanguage)

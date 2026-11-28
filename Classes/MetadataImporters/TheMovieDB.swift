@@ -52,6 +52,20 @@ public struct TheMovieDB: MetadataService {
         return results.map { metadata(forMoviePartialResult: $0, language: nil) }
     }
 
+    public func search(movieID id: MetadataFileID, language: String) -> [MetadataResult] {
+        let result: TMDBMovie?
+        switch id {
+        case .tmdb(let movieID):
+            result = session.fetch(movieID: movieID, language: language)
+        case .imdb(let imdbID):
+            result = session.findMovie(id: imdbID, externalSource: "imdb_id", language: language)
+        case .tvdb:
+            // A TVDB ID identifies a series: no direct movie to fetch, fall back to the title search.
+            return []
+        }
+        return result.map { [metadata(forResult: $0, language: language)] } ?? []
+    }
+
     // MARK: - Helpers
     
     private func cleanList(items: [TMDBTuple]?) -> String? {

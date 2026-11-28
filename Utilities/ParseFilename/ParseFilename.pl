@@ -20,6 +20,10 @@ if ($file->isTVshow()) {
 } elsif ($file->isMovie()) {
 	print "movie" . "\n";
 	print $file->{movie} . "\n";
+	if (defined $file->{imdb}) {
+		my $idkind = defined $file->{idkind} ? $file->{idkind} : "";
+		print "id:" . $idkind . ":" . $file->{imdb} . "\n";
+	}
 } else {
     print "unknown" . "\n";
 }

@@ -88,11 +88,11 @@ $VERSION = "0.35.1";
 	},
 	{ # Movie IMDB Support
 		# Perl > v5.10
-		re => '^(?<movie>.*?)?(?:[\/\s._-]*(?<openb>\[)?(?<year>(?:19|20)\d{2})(?(<openb>)\]))?(?:[\/\s._-]*(?<openc>\[)?(?:(?:imdb|tt)[\s._-]*)*(?<imdb>\d{7})(?(<openc>)\]))(?:[\s._-]*(?<title>[^\/]+?))?$',
+		re => '^(?<movie>.*?)?(?:[\/\s._-]*(?<openb>[\[(])?(?<year>(?:19|20)\d{2})(?(<openb>)[\])]))?(?:[\/\s._-]*(?<openc>[\[{])?(?:(?<idkind>imdb|tmdb|tvdb|tt)[\s._-]*)*(?<imdb>\d{7,9})(?(<openc>)[\]}]))(?:[\s._-]*(?<title>[^\/]+?))?$',
 
 		# Perl < v5.10
-		re_compat => '^(.*?)?(?:[\/\s._-]*\[?((?:19|20)\d{2})\]?)?(?:[\/\s._-]*\[?(?:(?:imdb|tt)[\s._-]*)*(\d{7})\]?)(?:[\s._-]*([^\/]+?))?$',
-		keys_compat => [qw(movie year imdb title)],
+		re_compat => '^(.*?)?(?:[\/\s._-]*[\[(]?((?:19|20)\d{2})[\])])?(?:[\/\s._-]*[\[{]?(?:(imdb|tmdb|tvdb|tt)[\s._-]*)*(\d{7,9})[\]}]?)(?:[\s._-]*([^\/]+?))?$',
+		keys_compat => [qw(movie year idkind imdb title)],
 
 		test_funcs => [0, 0, 0, 1], # DVD TV Episode Movie
 		test_keys => [qw(filename movie guess-movie year imdb title ext)],
@@ -113,6 +113,12 @@ $VERSION = "0.35.1";
 			['tt0096657.mov', undef, undef, undef, '0096657', undef, 'mov'],
 			['tt0096857', undef, undef, undef, '0096857', undef, undef],
 			['1234576', undef, undef, undef, '1234576', undef, undef],
+			['The Point Pleasant Tapes (2024) {tmdb-1015812}.mp4', 'The Point Pleasant Tapes', undef, 2024, 1015812, undef, 'mp4'],
+			['Some Movie (2024) {imdb-tt1234567}.mkv', 'Some Movie', undef, 2024, 1234567, undef, 'mkv'],
+			['Some Movie (2024) {tvdb-1234567}.mkv', 'Some Movie', undef, 2024, 1234567, undef, 'mkv'],
+			['Some.Movie.{tmdb-1015812}.mkv', 'Some.Movie', undef, undef, 1015812, undef, 'mkv'],
+			['The Matrix (1999) {imdb-tt0133093}.mkv', 'The Matrix', undef, 1999, '0133093', undef, 'mkv'],
+			['Dune: Part Two (2024) {imdb-tt15239678}.mp4', 'Dune: Part Two', undef, 2024, '15239678', undef, 'mp4'],
 		],
 		#warning => 'Found year instead of season+episode',
 	},
